@@ -1,15 +1,30 @@
-{
-  "name": "subs-ledger",
-  "version": "1.0.0",
-  "main": "node_modules/expo/AppEntry.js",
-  "scripts": {
-    "start": "expo start"
-  },
-  "dependencies": {
-    "expo": "~52.0.0",
-    "expo-notifications": "~0.29.0",
-    "react": "18.3.1",
-    "react-native": "0.76.5",
-    "@react-native-async-storage/async-storage": "1.23.1"
-  }
-}
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install dependencies
+        run: npm install
+      - name: Fix Expo package versions
+        run: npx expo install --fix
+      - name: Prebuild Android
+        run: npx expo prebuild --platform android --non-interactive
+      - name: Build APK
+        run: cd android && ./gradlew assembleDebug --stacktrace
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: دفتر-الاشتراكات-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
