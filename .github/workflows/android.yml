@@ -16,9 +16,11 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
+      - name: Clean old android folder
+        run: rm -rf android
       - name: Prebuild Android
-        run: npx expo prebuild --platform android --non-interactive
+        run: npx expo prebuild --platform android --non-interactive --clean
       - name: Build APK
         run: cd android && ./gradlew assembleDebug --stacktrace
       - name: Upload APK
