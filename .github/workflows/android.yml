@@ -24,16 +24,28 @@ jobs:
         run: rm -rf android
       - name: Prebuild Android
         run: npx expo prebuild --platform android --non-interactive --clean
-      - name: Patch React Gradle bundle command
+      - name: Bundle JS manually for release
+        run: |
+          mkdir -p android/app/build/generated/assets/createBundleReleaseJsAndAssets
+          mkdir -p android/app/build/generated/res/createBundleReleaseJsAndAssets
+          ENTRY="index.js"
+          [ -f "$ENTRY" ] || ENTRY="node_modules/expo/AppEntry.js"
+          npx react-native bundle \
+            --platform android \
+            --dev false \
+            --entry-file "$ENTRY" \
+            --bundle-output android/app/build/generated/assets/createBundleReleaseJsAndAssets/index.android.bundle \
+            --assets-dest android/app/build/generated/res/createBundleReleaseJsAndAssets
+      - name: Skip createBundleReleaseJsAndAssets task
         run: |
           node -e '
             const fs = require("fs");
             const p = "android/app/build.gradle";
             let s = fs.readFileSync(p, "utf8");
-            if (s.includes("react {")) {
-              s = s.replace(/react\s*\{/, "react {\n    bundleCommand = \"bundle\"");
+            if (!s.includes("createBundleReleaseJsAndAssets")) {
+              s += "\ntasks.whenTaskAdded { task -> if (task.name == \"createBundleReleaseJsAndAssets\") { task.enabled = false } }\n";
+              fs.writeFileSync(p, s);
             }
-            fs.writeFileSync(p, s);
           '
       - name: Build Release APK
         run: cd android && ./gradlew assembleRelease --no-daemon --stacktrace
