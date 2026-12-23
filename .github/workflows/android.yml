@@ -18,7 +18,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Clean old android folder
